@@ -1,0 +1,21 @@
+services:
+  mail:
+    build: .
+    container_name: mail-server-lab
+    restart: unless-stopped
+    environment:
+      # Change this to your real domain when you're ready to go live.
+      # Using a real domain is required for SPF/DKIM/DMARC to mean anything —
+      # they're DNS records, so a fake domain has nowhere to publish them.
+      MAIL_DOMAIN: "lab.example.com"
+    ports:
+      - "25:25"
+      - "587:587"
+    volumes:
+      - dkim_keys:/etc/opendkim/keys
+      - mail_data:/var/mail
+      - ./dns-records:/dns-records
+
+volumes:
+  dkim_keys:
+  mail_data:

@@ -1,0 +1,36 @@
+# Postfix main.cf — templated at container start by entrypoint.sh,
+# which substitutes ${MAIL_DOMAIN} and ${MAIL_HOSTNAME}.
+#
+# This is deliberately close to a real production config, not a
+# stripped-down toy — same structure as what you'd hand-edit on a
+# CentOS/Debian box.
+
+myhostname = __MAIL_HOSTNAME__
+mydomain = __MAIL_DOMAIN__
+myorigin = $mydomain
+
+inet_interfaces = all
+inet_protocols = ipv4
+
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+mynetworks = 127.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+
+home_mailbox = Maildir/
+
+# --- DKIM signing via OpenDKIM milter ---
+milter_default_action = accept
+milter_protocol = 6
+smtpd_milters = inet:127.0.0.1:8891
+non_smtpd_milters = $smtpd_milters
+
+# --- Basic hardening ---
+smtpd_helo_required = yes
+disable_vrfy_command = yes
+smtpd_recipient_restrictions =
+    permit_mynetworks,
+    reject_unauth_destination
+
+biff = no
+append_dot_mydomain = no
+readme_directory = no
+compatibility_level = 3.6
